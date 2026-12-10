@@ -108,9 +108,10 @@ export function AppProvider({ children }) {
     closeTransaction();
   }, [closeTransaction, notify]);
 
-  const deleteTransaction = useCallback(async (id) => {
+  const deleteTransaction = useCallback(async (id, beforeRemove) => {
     const ok = await confirm({ title: 'Delete this transaction?', message: 'This action cannot be undone.', confirmText: 'Delete', danger: true });
     if (!ok) return;
+    if (beforeRemove) await beforeRemove();
     setTransactions((prev) => prev.filter((tx) => tx.id !== id));
     notify('Transaction deleted');
   }, [confirm, notify]);

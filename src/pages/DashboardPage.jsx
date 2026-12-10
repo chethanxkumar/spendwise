@@ -1,12 +1,45 @@
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { ArrowDownLeft, ArrowUpRight, Landmark, PiggyBank, Plus, TrendingDown, TrendingUp, Wallet } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { calculateBalance, calculateBudgetProgress, calculateCategoryTotals, calculateMonthlySummary, filterByMonth, formatCurrency, formatMonthLabel, getTotals, groupTransactionsByMonth, percentChange, previousMonth, sortedTransactions } from '../utils/finance';
 import { IncomeExpenseChart } from '../components/Charts';
 import TransactionList from '../components/TransactionList';
 
+function CountUp({ value }) {
+  const match = String(value).match(/-?[\d,]+(?:\.\d+)?/);
+  const target = match ? Number(match[0].replaceAll(',', '')) : null;
+  const decimals = match?.[0].split('.')[1]?.length || 0;
+  const [shown, setShown] = useState(() => {
+    if (!match || target === null) return value;
+    const prefix = String(value).slice(0, match.index);
+    const suffix = String(value).slice(match.index + match[0].length);
+    const zero = (0).toLocaleString(undefined, { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+    return `${prefix}${zero}${suffix}`;
+  });
+  useEffect(() => {
+    if (target === null || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setShown(value);
+      return;
+    }
+    let frame;
+    const start = performance.now();
+    const prefix = String(value).slice(0, match.index);
+    const suffix = String(value).slice(match.index + match[0].length);
+    setShown(`${prefix}${(0).toLocaleString(undefined, { minimumFractionDigits: decimals, maximumFractionDigits: decimals })}${suffix}`);
+    const tick = (now) => {
+      const progress = Math.min((now - start) / 800, 1);
+      const current = target * (1 - Math.pow(1 - progress, 3));
+      setShown(`${prefix}${current.toLocaleString(undefined, { minimumFractionDigits: decimals, maximumFractionDigits: decimals })}${suffix}`);
+      if (progress < 1) frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [value]);
+  return shown;
+}
+
 function StatCard({ label, value, helper, icon: Icon, tone = '' }) {
-  return <article className={`stat-card ${tone}`}><div className="stat-head"><span>{label}</span><div className="stat-icon"><Icon size={19} /></div></div><strong>{value}</strong><small>{helper}</small></article>;
+  return <article className={`stat-card ${tone}`}><div className="stat-head"><span>{label}</span><div className="stat-icon"><Icon size={19} /></div></div><strong><CountUp value={value} /></strong><small>{helper}</small></article>;
 }
 
 export default function DashboardPage() {
