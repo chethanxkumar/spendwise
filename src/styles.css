@@ -615,6 +615,32 @@ h1,h2,h3,.brand strong,.report-header h2,.stat-card strong,.budget-figure strong
   :root[data-theme] .topbar-actions .button-primary.quick-add kbd { color:#FFFFFF; }
 }
 
+@media screen {
+  .stats-grid .stat-card.accent-card {
+    border: 1px solid var(--border);
+    border-top: 2px solid transparent;
+    background: linear-gradient(90deg, #22D3EE, #60A5FA) top / 100% 2px no-repeat, var(--surface);
+  }
+  .stats-grid .stat-card.accent-card { --figure-tint: rgba(34,211,238,.11); }
+  .stats-grid .stat-card.accent-card .stat-icon {
+    color: #22D3EE;
+    background: rgba(34,211,238,.17);
+    border: 1px solid rgba(34,211,238,.5);
+    box-shadow: 0 0 22px rgba(34,211,238,.2);
+  }
+  .stats-grid .stat-card.accent-card strong {
+    color: transparent;
+    background: linear-gradient(105deg, #FFFFFF 4%, #5EEAD4 54%, #22D3EE 100%);
+    background-clip: text;
+    -webkit-background-clip: text;
+    text-shadow: 0 0 12px rgba(34,211,238,.24);
+  }
+  :root[data-theme="light"] .stats-grid .stat-card.accent-card strong {
+    background-image: linear-gradient(105deg, #126D79 4%, #126D59 100%);
+    text-shadow: 0 0 9px rgba(34,211,238,.14);
+  }
+}
+
 /* Shared accessible control system. Keep this after the legacy theme overrides above. */
 @media screen {
   :root { --button-primary-ink: #F7F2FF; --button-neutral-bg: rgba(255,255,255,.07); --button-neutral-border: rgba(255,255,255,.18); --button-danger-ink: #FF858B; --button-income-ink: #55E3BE; --button-expense-ink: #FF858B; }
