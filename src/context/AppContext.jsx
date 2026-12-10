@@ -13,12 +13,20 @@ const defaultBudgets = { overall: {}, categories: {} };
 
 const uid = (prefix) => `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
 
+function readInitialSettings() {
+  const storedSettings = readJSON(STORAGE_KEYS.settings, {});
+  let storedTheme;
+  try { storedTheme = window.localStorage.getItem(STORAGE_KEYS.theme); } catch {}
+  const theme = ['dark', 'light'].includes(storedTheme) ? storedTheme : DEFAULT_SETTINGS.theme;
+  return { ...DEFAULT_SETTINGS, ...storedSettings, theme };
+}
+
 export function AppProvider({ children }) {
   const [transactions, setTransactions] = useState(() => readJSON(STORAGE_KEYS.transactions, []));
   const [categories, setCategories] = useState(() => readJSON(STORAGE_KEYS.categories, defaultCategories));
   const [budgets, setBudgets] = useState(() => readJSON(STORAGE_KEYS.budgets, defaultBudgets));
   const [recurring, setRecurring] = useState(() => readJSON(STORAGE_KEYS.recurring, []));
-  const [settings, setSettings] = useState(() => ({ ...DEFAULT_SETTINGS, ...readJSON(STORAGE_KEYS.settings, {}) }));
+  const [settings, setSettings] = useState(readInitialSettings);
   const [selectedMonth, setSelectedMonth] = useState(currentMonthKey());
   const [transactionModal, setTransactionModal] = useState({ open: false, initialType: 'expense', editing: null });
   const [toasts, setToasts] = useState([]);

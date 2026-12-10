@@ -4,7 +4,7 @@ export const STORAGE_KEYS = {
   budgets: 'expenseTracker.budgets',
   recurring: 'expenseTracker.recurring',
   settings: 'expenseTracker.settings',
-  theme: 'expenseTracker.theme',
+  theme: 'expenseTracker.theme.v2',
   dataVersion: 'expenseTracker.dataVersion',
 };
 

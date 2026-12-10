@@ -71,6 +71,6 @@ export const createDemoTransactions = () => [
 
 export const DEFAULT_SETTINGS = {
   currency: 'INR',
-  theme: 'light',
+  theme: 'dark',
   compactNumbers: false,
 };
