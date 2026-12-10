@@ -87,7 +87,10 @@ body.modal-open { overflow: hidden; }
 .topbar-title p { margin: 0; color: var(--muted); font-size: 13px; }
 .topbar-actions { display: flex; gap: 9px; align-items: center; }
 .month-select { min-height: 42px; display: flex; align-items: center; gap: 7px; padding: 0 9px 0 12px; border: 1px solid var(--border); border-radius: 11px; background: var(--surface); }
-.month-select select { border: 0; background: transparent; color: var(--text); outline: none; min-width: 128px; }
+.month-select input { border: 0; background: transparent; color: var(--text); outline: none; min-width: 128px; font: inherit; }
+.month-step { display: inline-grid; place-items: center; border: 0; padding: 4px; border-radius: 6px; color: var(--muted); background: transparent; cursor: pointer; }
+.month-step:hover { color: var(--text); background: var(--surface-2); }
+.chart-range-select select { min-height: 34px; padding: 0 9px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--text); }
 .content { padding: 28px 30px 48px; max-width: 1500px; margin: 0 auto; }
 .page-stack { display: grid; gap: 22px; }
 
@@ -340,8 +343,8 @@ th { color: var(--muted); font-size: 9px; text-transform: uppercase; letter-spac
 
 @media (max-width: 680px) {
   .month-select { padding: 0 8px; }
-  .month-select svg { display: none; }
-  .month-select select { min-width: 105px; max-width: 128px; font-size: 11px; }
+  .month-select > svg { display: none; }
+  .month-select input { min-width: 105px; max-width: 128px; font-size: 11px; }
   .hero-strip, .page-heading { align-items: stretch; flex-direction: column; }
   .hero-strip { padding: 20px; }
   .hero-actions, .page-actions { width: 100%; }
@@ -372,7 +375,7 @@ th { color: var(--muted); font-size: 9px; text-transform: uppercase; letter-spac
   .topbar-actions { gap: 6px; }
   .icon-button { width: 39px; height: 39px; }
   .month-select { height: 39px; min-height: 39px; }
-  .month-select select { max-width: 112px; min-width: 90px; }
+  .month-select input { max-width: 112px; min-width: 90px; }
   .hero-strip h2, .page-heading h2 { font-size: 25px; }
   .hero-actions { display: grid; grid-template-columns: 1fr 1fr; }
   .filter-grid { grid-template-columns: 1fr; }

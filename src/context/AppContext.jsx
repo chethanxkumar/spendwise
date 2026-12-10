@@ -28,12 +28,23 @@ export function AppProvider({ children }) {
   const [recurring, setRecurring] = useState(() => readJSON(STORAGE_KEYS.recurring, []));
   const [settings, setSettings] = useState(readInitialSettings);
   const [selectedMonth, setSelectedMonth] = useState(currentMonthKey());
+  const currentCalendarMonth = useRef(currentMonthKey());
   const [transactionModal, setTransactionModal] = useState({ open: false, initialType: 'expense', editing: null });
   const [toasts, setToasts] = useState([]);
   const [confirmState, setConfirmState] = useState(null);
 
   useEffect(() => {
     initializeStorageVersion();
+  }, []);
+  useEffect(() => {
+    const interval = window.setInterval(() => {
+      const month = currentMonthKey();
+      if (month !== currentCalendarMonth.current) {
+        currentCalendarMonth.current = month;
+        setSelectedMonth(month);
+      }
+    }, 60_000);
+    return () => window.clearInterval(interval);
   }, []);
   useEffect(() => {
     writeJSON(STORAGE_KEYS.transactions, transactions);

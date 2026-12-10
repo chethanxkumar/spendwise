@@ -74,7 +74,16 @@ export function groupTransactionsByMonth(transactions, limit = 8) {
     row.savings = row.income - row.expense;
     map.set(key, row);
   });
-  return [...map.values()].sort((a, b) => a.month.localeCompare(b.month)).slice(-limit);
+  const rows = [...map.values()].sort((a, b) => a.month.localeCompare(b.month));
+  if (limit === 'all' || limit === null) return rows;
+  const end = new Date();
+  const months = [];
+  for (let offset = limit - 1; offset >= 0; offset -= 1) {
+    const date = new Date(end.getFullYear(), end.getMonth() - offset, 1);
+    const key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
+    months.push(map.get(key) || { month: key, income: 0, expense: 0, savings: 0 });
+  }
+  return months;
 }
 
 export function percentChange(current, previous) {
@@ -86,6 +95,12 @@ export function previousMonth(selectedMonth) {
   const [y, m] = selectedMonth.split('-').map(Number);
   const d = new Date(y, m - 2, 1);
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+}
+
+export function shiftMonth(selectedMonth, amount) {
+  const [year, month] = selectedMonth.split('-').map(Number);
+  const date = new Date(year, month - 1 + amount, 1);
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
 }
 
 export function calculateBudgetProgress(spent, budget) {

@@ -4,6 +4,7 @@ import { useApp } from '../context/AppContext';
 import { calculateBalance, calculateBudgetProgress, calculateCategoryTotals, calculateMonthlySummary, filterByMonth, formatCurrency, formatMonthLabel, getTotals, groupTransactionsByMonth, percentChange, previousMonth, sortedTransactions } from '../utils/finance';
 import { IncomeExpenseChart } from '../components/Charts';
 import TransactionList from '../components/TransactionList';
+import ChartRangeSelect from '../components/ChartRangeSelect';
 
 function CountUp({ value }) {
   const match = String(value).match(/-?[\d,]+(?:\.\d+)?/);
@@ -49,7 +50,8 @@ export default function DashboardPage() {
   const balance = allTotals.income - allTotals.expense;
   const summary = useMemo(() => calculateMonthlySummary(periodTx), [periodTx]);
   const categories = useMemo(() => calculateCategoryTotals(periodTx), [periodTx]);
-  const trend = useMemo(() => groupTransactionsByMonth(transactions, 6), [transactions]);
+  const [chartRange, setChartRange] = useState('6');
+  const trend = useMemo(() => groupTransactionsByMonth(transactions, chartRange === 'all' ? 'all' : Number(chartRange)), [transactions, chartRange]);
   const prevTx = useMemo(() => selectedMonth === 'all' ? [] : filterByMonth(transactions, previousMonth(selectedMonth)), [transactions, selectedMonth]);
   const prevSummary = useMemo(() => calculateMonthlySummary(prevTx), [prevTx]);
   const expenseChange = percentChange(summary.expense, prevSummary.expense);
@@ -73,7 +75,7 @@ export default function DashboardPage() {
     {dueToday.length > 0 && <section className="due-panel"><div><span className="eyebrow">Recurring templates</span><h3>{dueToday.length} item{dueToday.length > 1 ? 's are' : ' is'} due</h3><p>Because this is frontend-only, due items are suggested when you open the app rather than created in the background.</p></div><div className="due-list">{dueToday.slice(0, 3).map((item) => <div className="due-item" key={item.id}><span><strong>{item.title}</strong><small>{formatCurrency(item.amount, settings.currency)} • {item.frequency}</small></span><div><button className="button button-ghost button-small" onClick={() => skipRecurring(item)}>Skip</button><button className="button button-primary button-small" onClick={() => addRecurringAsTransaction(item)}>Add</button></div></div>)}</div></section>}
 
     <section className="dashboard-grid">
-      <article className="panel panel-wide"><div className="panel-heading"><div><span className="eyebrow">Cash flow</span><h3>Income vs Expense</h3></div><span className="panel-badge">Last {trend.length || 0} months</span></div><IncomeExpenseChart data={trend} /></article>
+      <article className="panel panel-wide"><div className="panel-heading"><div><span className="eyebrow">Cash flow</span><h3>Income vs Expense</h3></div><ChartRangeSelect value={chartRange} onChange={setChartRange} /></div><IncomeExpenseChart data={trend} /></article>
       <article className="panel"><div className="panel-heading"><div><span className="eyebrow">Monthly plan</span><h3>Budget Progress</h3></div><Landmark size={20} /></div>{monthBudget > 0 ? <><div className="budget-figure"><strong>{formatCurrency(summary.expense, settings.currency)}</strong><span>of {formatCurrency(monthBudget, settings.currency)}</span></div><div className="progress-track"><span style={{ width: `${Math.min(progress.percentage, 100)}%` }} /></div><div className="progress-meta"><strong>{Math.round(progress.percentage)}% used</strong><span className={`status-text ${progress.status.replaceAll(' ', '-').toLowerCase()}`}>{progress.status}</span></div><p className="muted">{formatCurrency(Math.max(monthBudget - summary.expense, 0), settings.currency)} remaining</p></> : <div className="compact-empty"><p>No overall budget set for this month.</p><a href="/budget" className="text-link">Set a monthly budget →</a></div>}</article>
 
       <article className="panel"><div className="panel-heading"><div><span className="eyebrow">Spending insight</span><h3>Financial Health</h3></div><span className="insight-dot" /></div><p className="insight-copy">{insight}</p><div className="comparison-row"><span>Expense vs previous month</span><strong>{expenseChange === null ? 'No comparison' : `${expenseChange > 0 ? '+' : ''}${expenseChange.toFixed(1)}%`}</strong></div><small className="muted">Informational only — not financial advice.</small></article>
