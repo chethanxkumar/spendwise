@@ -440,6 +440,48 @@ h1,h2,h3,.brand strong,.report-header h2,.stat-card strong,.budget-figure strong
 @media(prefers-reduced-motion:reduce) { *,*::before,*::after { scroll-behavior:auto!important;animation:none!important;transition:none!important; } }
 }
 
+/* Financial figure color identities. The colors describe category; light theme
+   uses darker stops so the text retains strong contrast on pale surfaces. */
+@media screen {
+  .stats-grid .stat-card { isolation: isolate; }
+  .stats-grid .stat-card::before { content: ''; position: absolute; z-index: -1; inset: 0; pointer-events: none; border-radius: inherit; background: radial-gradient(ellipse at 100% 0%, var(--figure-tint), transparent 62%); }
+  .stats-grid .stat-card::after { display: none; }
+  .stats-grid .stat-card strong, .report-summary strong, .budget-kpis strong, .budget-figure strong { color: var(--figure-color, var(--text)); }
+  .stats-grid .accent-card { --figure-color: #7DE3F4; --figure-tint: rgba(49,211,236,.12); }
+  .stats-grid .positive-card { --figure-color: #5EEAD4; --figure-tint: rgba(45,212,167,.11); border-top: 2px solid rgba(45,212,167,.72); }
+  .stats-grid .negative-card { --figure-color: #FF8FA3; --figure-tint: rgba(255,107,107,.11); border-top: 2px solid rgba(255,107,107,.74); }
+  .stats-grid .stat-card:nth-child(4) { --figure-color: #A78BFA; --figure-tint: rgba(124,92,255,.12); border-top: 2px solid rgba(167,139,250,.72); }
+  .accent-card .stat-icon { color: #7DE3F4; background: rgba(49,211,236,.15); box-shadow: 0 0 22px rgba(49,211,236,.2); }
+  .positive-card .stat-icon { color: #5EEAD4; background: rgba(45,212,167,.17); }
+  .negative-card .stat-icon { color: #FF8FA3; background: rgba(255,107,107,.16); }
+  .stats-grid .stat-card:nth-child(4) .stat-icon { color: #A78BFA; background: rgba(167,139,250,.17); }
+
+  .report-summary > div:nth-child(1) strong { color: #2DD4A7; }
+  .report-summary > div:nth-child(2) strong { color: #FF6B6B; }
+  .report-summary > div:nth-child(3) strong, .report-summary > div:nth-child(4) strong { color: #A78BFA; }
+  .budget-kpis > div:nth-child(2) strong, .budget-figure strong { color: #FF6B6B; }
+  .budget-kpis > div:nth-child(3) strong { color: #A78BFA; }
+
+  .progress-track { --progress-color: #2DD4A7; }
+  .progress-track:has(+ .progress-meta .status-text.approaching-limit) { --progress-color: #FFB45E; }
+  .progress-track:has(+ .progress-meta .status-text.over-budget) { --progress-color: #FF6B6B; }
+  .progress-track:has(+ .status-text.approaching-limit) { --progress-color: #FFB45E; }
+  .progress-track:has(+ .status-text.over-budget) { --progress-color: #FF6B6B; }
+  .progress-track span { background: var(--progress-color) !important; }
+
+  :root[data-theme="light"] .stats-grid .accent-card { --figure-color: #116A7A; }
+  :root[data-theme="light"] .stats-grid .positive-card { --figure-color: #126D59; }
+  :root[data-theme="light"] .stats-grid .negative-card { --figure-color: #B23245; }
+  :root[data-theme="light"] .stats-grid .stat-card:nth-child(4) { --figure-color: #6345A6; }
+  :root[data-theme="light"] .accent-card .stat-icon { color: #116A7A; background: rgba(49,211,236,.22); }
+  :root[data-theme="light"] .positive-card .stat-icon { color: #126D59; background: rgba(45,212,167,.2); }
+  :root[data-theme="light"] .negative-card .stat-icon { color: #B23245; background: rgba(255,107,107,.18); }
+  :root[data-theme="light"] .stats-grid .stat-card:nth-child(4) .stat-icon { color: #6345A6; background: rgba(167,139,250,.2); }
+  :root[data-theme="light"] .report-summary > div:nth-child(1) strong { color: #126D59; }
+  :root[data-theme="light"] .report-summary > div:nth-child(2) strong, :root[data-theme="light"] .budget-kpis > div:nth-child(2) strong, :root[data-theme="light"] .budget-figure strong { color: #B23245; }
+  :root[data-theme="light"] .report-summary > div:nth-child(3) strong, :root[data-theme="light"] .report-summary > div:nth-child(4) strong, :root[data-theme="light"] .budget-kpis > div:nth-child(3) strong { color: #6345A6; }
+}
+
 @media screen {
   body::before, body::after { content: none; }
   .topbar { position: sticky; isolation: isolate; overflow: hidden; background: var(--surface); }
