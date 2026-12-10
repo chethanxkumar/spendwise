@@ -572,3 +572,64 @@ h1,h2,h3,.brand strong,.report-header h2,.stat-card strong,.budget-figure strong
   :root[data-theme] .topbar-actions .button-primary.quick-add svg { stroke:currentColor; }
   :root[data-theme] .topbar-actions .button-primary.quick-add kbd { color:#FFFFFF; }
 }
+
+/* Shared accessible control system. Keep this after the legacy theme overrides above. */
+@media screen {
+  :root { --button-primary-ink: #F7F2FF; --button-neutral-bg: rgba(255,255,255,.07); --button-neutral-border: rgba(255,255,255,.18); --button-danger-ink: #FF858B; --button-income-ink: #55E3BE; --button-expense-ink: #FF858B; }
+  :root[data-theme="light"] { --button-primary-ink: #2B1C35; --button-neutral-bg: rgba(43,28,53,.045); --button-neutral-border: rgba(43,28,53,.18); --button-danger-ink: #A21F31; --button-income-ink: #14745E; --button-expense-ink: #A21F31; }
+
+  button { color: inherit; }
+  button svg { color: currentColor; stroke: currentColor; }
+  .button, .icon-button, .text-button, .type-toggle button, .segmented button, .category-chip button, .mobile-fab {
+    transition: color 180ms ease, background-color 180ms ease, border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease, opacity 180ms ease;
+  }
+  .button-primary, .topbar-actions .quick-add, .mobile-fab {
+    color: var(--button-primary-ink) !important;
+    background: linear-gradient(110deg, rgba(255,107,107,.24), rgba(224,79,154,.20) 52%, rgba(124,92,255,.24)) !important;
+    border: 1px solid color-mix(in srgb, var(--accent-violet) 58%, transparent) !important;
+  }
+  .button-primary:hover:not(:disabled), .topbar-actions .quick-add:hover:not(:disabled), .mobile-fab:hover:not(:disabled) {
+    color: var(--button-primary-ink) !important;
+    background: linear-gradient(110deg, rgba(255,107,107,.32), rgba(224,79,154,.28) 52%, rgba(124,92,255,.32)) !important;
+    border-color: color-mix(in srgb, var(--accent-violet) 80%, transparent) !important;
+  }
+  .button-secondary, .button-ghost, .icon-button {
+    color: var(--text) !important;
+    background: var(--button-neutral-bg) !important;
+    border: 1px solid var(--button-neutral-border) !important;
+  }
+  .button-secondary:hover:not(:disabled), .button-ghost:hover:not(:disabled), .icon-button:hover:not(:disabled) {
+    color: var(--text) !important;
+    background: color-mix(in srgb, var(--button-neutral-bg) 65%, var(--surface-3)) !important;
+    border-color: color-mix(in srgb, var(--button-neutral-border) 55%, var(--text)) !important;
+  }
+  .hero-actions .button-secondary {
+    color: var(--button-income-ink) !important;
+    background: linear-gradient(110deg, rgba(45,212,167,.2), rgba(34,211,238,.12)) !important;
+    border-color: color-mix(in srgb, var(--button-income-ink) 55%, transparent) !important;
+  }
+  .hero-actions .button-secondary:hover:not(:disabled) { color: var(--button-income-ink) !important; border-color: var(--button-income-ink) !important; }
+  .hero-actions .button-primary { color: var(--button-expense-ink) !important; }
+  .button-danger { color: var(--button-danger-ink) !important; background: var(--negative-soft) !important; border: 1px solid color-mix(in srgb, var(--button-danger-ink) 45%, transparent) !important; }
+  .button-danger:hover:not(:disabled), .danger-icon:hover:not(:disabled), .category-chip .chip-delete:hover:not(:disabled) {
+    color: var(--button-danger-ink) !important; background: var(--negative-soft) !important; border-color: var(--button-danger-ink) !important;
+  }
+  .danger-icon { color: var(--button-danger-ink) !important; }
+  .row-actions .icon-button:first-child:hover:not(:disabled) { color: var(--accent-violet) !important; }
+  .text-button, .category-chip button { color: var(--accent-strong); }
+  .text-button:hover:not(:disabled), .category-chip button:hover:not(:disabled) { color: var(--accent-violet); }
+  .type-toggle button, .segmented button { color: var(--muted); }
+  .type-toggle button:hover:not(:disabled), .segmented button:hover:not(:disabled) { color: var(--text); background: var(--surface-3); }
+  .type-toggle button.active, .segmented button.active { color: var(--text); background: var(--surface); }
+  .type-toggle button.active.expense-choice { color: var(--button-expense-ink); }
+  .type-toggle button.active.income-choice { color: var(--button-income-ink); }
+  .button:disabled, .icon-button:disabled, .type-toggle button:disabled, .segmented button:disabled, .mobile-fab:disabled {
+    opacity: .48 !important; cursor: not-allowed; transform: none !important; filter: saturate(.65);
+  }
+  button:focus-visible, a.icon-button:focus-visible {
+    outline: 3px solid var(--accent-violet) !important; outline-offset: 3px;
+    box-shadow: 0 0 0 2px var(--surface);
+  }
+  button:active:not(:disabled) { transform: scale(.97); }
+  :root[data-theme="light"] .hero-actions .button-primary { background: linear-gradient(110deg, rgba(255,107,107,.24), rgba(224,79,154,.20) 52%, rgba(124,92,255,.24)) !important; }
+}
