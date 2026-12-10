@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { ArrowDownLeft, ArrowUpRight, Loader2 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
-import { validateTransaction } from '../utils/validation';
+import { parseAmount, validateTransaction } from '../utils/validation';
 
 const today = () => {
   const d = new Date();
@@ -34,7 +34,7 @@ export default function TransactionForm() {
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length) return;
     setSaving(true);
-    try { await saveTransaction({ ...form, id: editing?.id }); }
+    try { await saveTransaction({ ...form, amount: parseAmount(form.amount), id: editing?.id }); }
     catch (error) { notify(error.message || 'Could not save transaction.', 'warning'); }
     finally { setSaving(false); }
   };
@@ -45,7 +45,7 @@ export default function TransactionForm() {
       <button type="button" className={form.type === 'income' ? 'active income-choice' : ''} onClick={() => set('type', 'income')}><ArrowDownLeft size={17} /> Income</button>
     </div>
     <div className="form-grid">
-      <label className="field"><span>Amount</span><input inputMode="decimal" type="number" min="0.01" step="0.01" value={form.amount} onChange={(e) => set('amount', e.target.value)} placeholder="0.00" />{errors.amount && <small className="field-error">{errors.amount}</small>}</label>
+      <label className="field"><span>Amount</span><input inputMode="decimal" type="text" value={form.amount} onChange={(e) => set('amount', e.target.value)} placeholder="0.00" />{errors.amount && <small className="field-error">{errors.amount}</small>}</label>
       <label className="field"><span>Date</span><input type="date" value={form.date} onChange={(e) => set('date', e.target.value)} />{errors.date && <small className="field-error">{errors.date}</small>}</label>
       <label className="field field-span"><span>Title / Description</span><input maxLength="80" value={form.title} onChange={(e) => set('title', e.target.value)} placeholder="e.g. Grocery shopping" />{errors.title && <small className="field-error">{errors.title}</small>}</label>
       <label className="field"><span>Category</span><select value={form.category} onChange={(e) => set('category', e.target.value)}>{typeCategories.map((c) => <option key={c}>{c}</option>)}</select>{errors.category && <small className="field-error">{errors.category}</small>}</label>
