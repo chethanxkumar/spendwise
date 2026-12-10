@@ -9,7 +9,7 @@ const today = () => {
 };
 
 export default function TransactionForm() {
-  const { transactionModal, categories, paymentMethods, saveTransaction, closeTransaction } = useApp();
+  const { transactionModal, categories, paymentMethods, saveTransaction, closeTransaction, notify } = useApp();
   const editing = transactionModal.editing;
   const [form, setForm] = useState({ type: transactionModal.initialType, amount: '', category: '', date: today(), title: '', note: '', paymentMethod: '' });
   const [errors, setErrors] = useState({});
@@ -27,15 +27,16 @@ export default function TransactionForm() {
   }, [form.category, typeCategories]);
 
   const set = (key, value) => setForm((prev) => ({ ...prev, [key]: value }));
-  const submit = (e) => {
+  const submit = async (e) => {
     e.preventDefault();
     if (saving) return;
     const nextErrors = validateTransaction(form, typeCategories);
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length) return;
     setSaving(true);
-    saveTransaction({ ...form, id: editing?.id });
-    window.setTimeout(() => setSaving(false), 250);
+    try { await saveTransaction({ ...form, id: editing?.id }); }
+    catch (error) { notify(error.message || 'Could not save transaction.', 'warning'); }
+    finally { setSaving(false); }
   };
 
   return <form onSubmit={submit} className="form-stack">

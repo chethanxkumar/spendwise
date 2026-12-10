@@ -2,6 +2,7 @@ import React, { createContext, useCallback, useContext, useEffect, useMemo, useR
 import { DEFAULT_EXPENSE_CATEGORIES, DEFAULT_INCOME_CATEGORIES, DEFAULT_PAYMENT_METHODS, DEFAULT_SETTINGS, createDemoTransactions } from '../data/defaults';
 import { DATA_VERSION, STORAGE_KEYS, initializeStorageVersion, readJSON, writeJSON } from '../utils/storage';
 import { currentMonthKey } from '../utils/finance';
+import { supabase, supabaseConfigError, transactionFromRow, transactionToRow } from '../lib/supabase';
 
 const AppContext = createContext(null);
 
@@ -14,7 +15,12 @@ const defaultBudgets = { overall: {}, categories: {} };
 const uid = (prefix) => `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
 
 export function AppProvider({ children }) {
-  const [transactions, setTransactions] = useState(() => readJSON(STORAGE_KEYS.transactions, []));
+  const [transactions, setTransactionsState] = useState([]);
+  const transactionsRef = useRef([]);
+  const [user, setUser] = useState(null);
+  const [authLoading, setAuthLoading] = useState(true);
+  const [transactionLoading, setTransactionLoading] = useState(false);
+  const [transactionError, setTransactionError] = useState(supabaseConfigError);
   const [categories, setCategories] = useState(() => readJSON(STORAGE_KEYS.categories, defaultCategories));
   const [budgets, setBudgets] = useState(() => readJSON(STORAGE_KEYS.budgets, defaultBudgets));
   const [recurring, setRecurring] = useState(() => readJSON(STORAGE_KEYS.recurring, []));
@@ -27,9 +33,61 @@ export function AppProvider({ children }) {
   useEffect(() => {
     initializeStorageVersion();
   }, []);
+  const updateTransactions = useCallback((next) => {
+    transactionsRef.current = next;
+    setTransactionsState(next);
+  }, []);
+  const setTransactions = useCallback((value) => {
+    const requested = typeof value === 'function' ? value(transactionsRef.current) : value;
+    const next = requested.map((tx) => /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(tx.id) ? tx : { ...tx, id: crypto.randomUUID() });
+    if (!user || !supabase) { updateTransactions(next); return Promise.resolve(); }
+    const previous = transactionsRef.current;
+    setTransactionError('');
+    return (async () => {
+      try {
+        const nextIds = new Set(next.map((tx) => tx.id));
+        const removed = previous.filter((tx) => !nextIds.has(tx.id));
+        if (removed.length) {
+          const { error } = await supabase.from('transactions').delete().in('id', removed.map((tx) => tx.id)).eq('user_id', user.id);
+          if (error) throw error;
+        }
+        if (next.length) {
+          const { error } = await supabase.from('transactions').upsert(next.map((tx) => transactionToRow(tx, user.id)), { onConflict: 'id' });
+          if (error) throw error;
+        }
+        updateTransactions(next);
+      } catch (error) { setTransactionError(error.message || 'Could not save transactions.'); throw error; }
+    })();
+  }, [user, updateTransactions]);
+
   useEffect(() => {
-    writeJSON(STORAGE_KEYS.transactions, transactions);
-  }, [transactions]);
+    if (!supabase) { setAuthLoading(false); return undefined; }
+    let alive = true;
+    supabase.auth.getSession().then(({ data, error }) => {
+      if (!alive) return;
+      if (error) setTransactionError(error.message);
+      setUser(data?.session?.user || null);
+      setAuthLoading(false);
+    });
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      setUser(session?.user || null);
+      setAuthLoading(false);
+    });
+    return () => { alive = false; subscription.unsubscribe(); };
+  }, []);
+  useEffect(() => {
+    if (!user || !supabase) { updateTransactions([]); return; }
+    let alive = true;
+    setTransactionLoading(true);
+    setTransactionError('');
+    supabase.from('transactions').select('*').eq('user_id', user.id).order('transaction_date', { ascending: false }).then(({ data, error }) => {
+      if (!alive) return;
+      if (error) setTransactionError(error.message);
+      else updateTransactions((data || []).map(transactionFromRow));
+      setTransactionLoading(false);
+    });
+    return () => { alive = false; };
+  }, [user, updateTransactions]);
   useEffect(() => {
     writeJSON(STORAGE_KEYS.categories, categories);
   }, [categories]);
@@ -96,24 +154,20 @@ export function AppProvider({ children }) {
   }, []);
   const closeTransaction = useCallback(() => setTransactionModal((s) => ({ ...s, open: false, editing: null })), []);
 
-  const saveTransaction = useCallback((input) => {
+  const saveTransaction = useCallback(async (input) => {
     const now = new Date().toISOString();
-    if (input.id) {
-      setTransactions((prev) => prev.map((tx) => tx.id === input.id ? { ...tx, ...input, amount: Number(input.amount), updatedAt: now } : tx));
-      notify('Transaction updated');
-    } else {
-      setTransactions((prev) => [{ ...input, id: uid('tx'), amount: Number(input.amount), createdAt: now, updatedAt: now }, ...prev]);
-      notify('Transaction added');
-    }
+    const transaction = { ...input, id: input.id || crypto.randomUUID(), amount: Number(input.amount), createdAt: input.createdAt || now, updatedAt: now };
+    await setTransactions((prev) => input.id ? prev.map((tx) => tx.id === input.id ? transaction : tx) : [transaction, ...prev]);
+    notify(input.id ? 'Transaction updated' : 'Transaction added');
     closeTransaction();
-  }, [closeTransaction, notify]);
+  }, [closeTransaction, notify, setTransactions]);
 
   const deleteTransaction = useCallback(async (id) => {
     const ok = await confirm({ title: 'Delete this transaction?', message: 'This action cannot be undone.', confirmText: 'Delete', danger: true });
     if (!ok) return;
-    setTransactions((prev) => prev.filter((tx) => tx.id !== id));
-    notify('Transaction deleted');
-  }, [confirm, notify]);
+    try { await setTransactions((prev) => prev.filter((tx) => tx.id !== id)); notify('Transaction deleted'); }
+    catch { notify('Could not delete transaction.', 'warning'); }
+  }, [confirm, notify, setTransactions]);
 
   const setOverallBudget = useCallback((month, amount) => {
     setBudgets((prev) => ({ ...prev, overall: { ...prev.overall, [month]: Number(amount) || 0 } }));
@@ -241,7 +295,9 @@ export function AppProvider({ children }) {
     transactions, categories, budgets, recurring, settings,
   }), [transactions, categories, budgets, recurring, settings]);
 
+  const signOut = useCallback(() => supabase?.auth.signOut(), []);
   const value = useMemo(() => ({
+    user, authLoading, transactionLoading, transactionError, signOut,
     transactions, setTransactions, categories, budgets, recurring, settings, setSettings,
     selectedMonth, setSelectedMonth, transactionModal, openTransaction, closeTransaction,
     saveTransaction, deleteTransaction, setOverallBudget, setCategoryBudget,
@@ -250,7 +306,7 @@ export function AppProvider({ children }) {
     loadDemoData, resetAllData, restoreData, backupPayload,
     paymentMethods: DEFAULT_PAYMENT_METHODS,
     toasts, setToasts, notify, confirm, confirmState, closeConfirm,
-  }), [transactions, categories, budgets, recurring, settings, selectedMonth, transactionModal, openTransaction, closeTransaction, saveTransaction, deleteTransaction, setOverallBudget, setCategoryBudget, addCategory, renameCategory, deleteCategory, addRecurring, deleteRecurring, addRecurringAsTransaction, skipRecurring, loadDemoData, resetAllData, restoreData, backupPayload, toasts, notify, confirm, confirmState, closeConfirm]);
+  }), [transactions, categories, budgets, recurring, settings, selectedMonth, transactionModal, openTransaction, closeTransaction, saveTransaction, deleteTransaction, setOverallBudget, setCategoryBudget, addCategory, renameCategory, deleteCategory, addRecurring, deleteRecurring, addRecurringAsTransaction, skipRecurring, loadDemoData, resetAllData, restoreData, backupPayload, toasts, notify, confirm, confirmState, closeConfirm, user, authLoading, transactionLoading, transactionError, signOut]);
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
 }

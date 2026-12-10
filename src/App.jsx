@@ -11,10 +11,15 @@ import AnalyticsPage from './pages/AnalyticsPage';
 import BudgetPage from './pages/BudgetPage';
 import ReportsPage from './pages/ReportsPage';
 import SettingsPage from './pages/SettingsPage';
+import AuthPage from './components/AuthPage';
 
 export default function App() {
-  const { transactionModal, closeTransaction } = useApp();
+  const { transactionModal, closeTransaction, user, authLoading, transactionLoading, transactionError } = useApp();
+  if (authLoading) return <main className="auth-page"><p>Checking your session…</p></main>;
+  if (!user) return <AuthPage />;
   return <>
+    {transactionLoading && <div className="data-status" role="status">Loading transactions…</div>}
+    {transactionError && <div className="data-error" role="alert">{transactionError}</div>}
     <Layout>
       <Routes>
         <Route path="/" element={<DashboardPage />} />
